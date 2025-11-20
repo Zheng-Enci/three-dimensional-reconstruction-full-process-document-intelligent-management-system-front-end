@@ -2,21 +2,26 @@
   <div class="navigation-container">
     <div class="navigation-header">
       <div class="header-left">
-        <img src="/src/assets/AiWorkShop_icon.png" alt="AI工坊" class="header-logo" />
+        <el-button 
+          type="primary" 
+          :icon="HomeFilled" 
+          @click="goToHome"
+          class="home-button"
+        >
+          返回首页
+        </el-button>
         <h1>三维重建全流程文件智慧管理系统</h1>
       </div>
       <div class="header-right">
         <span class="user-name">{{ userStore.userName || '用户' }}</span>
-        <span class="theme-status">{{ isDark ? '黑夜模式' : '白天模式' }}</span>
-        <el-button 
-          :icon="isDark ? Sunny : Moon" 
-          circle 
-          @click="testThemeToggle"
-          class="theme-toggle"
-          size="large"
-          type="primary"
+        <img 
+          src="/src/assets/AiWorkShop_icon.png" 
+          alt="AI工坊 主题切换" 
+          @click="toggleTheme"
+          class="theme-toggle-icon"
+          title="点击切换主题"
         />
-        <el-button type="danger" @click="handleLogout">退出登录</el-button>
+        <el-button type="danger" @click="handleLogout" class="logout-button">退出登录</el-button>
       </div>
     </div>
     
@@ -27,58 +32,36 @@
       </div>
       
       <div class="function-cards">
-        <div class="card-row">
-          <div class="function-card" @click="goToDataCollection">
-            <div class="card-icon">
-              <el-icon size="40"><VideoCamera /></el-icon>
-            </div>
-            <h3>数据采集</h3>
-            <p>上传采集视频文件，开始三维重建流程</p>
+        <div class="function-card" @click="goToDataCollection">
+          <div class="card-icon">
+            <el-icon size="40"><VideoCamera /></el-icon>
           </div>
-          
-          <div class="function-card" @click="goToFrameExtraction">
-            <div class="card-icon">
-              <el-icon size="40"><Picture /></el-icon>
-            </div>
-            <h3>抽帧收集</h3>
-            <p>接收视频文件，进行抽帧处理</p>
-          </div>
+          <h3>数据采集</h3>
+          <p>上传采集视频文件，开始三维重建流程</p>
         </div>
         
-        <div class="card-row">
-          <div class="function-card" @click="goToReconstruction">
-            <div class="card-icon">
-              <el-icon size="40"><Grid /></el-icon>
-            </div>
-            <h3>重建收集</h3>
-            <p>接收抽帧图片，进行稀疏重建</p>
+        <div class="function-card" @click="goToFrameExtraction">
+          <div class="card-icon">
+            <el-icon size="40"><Picture /></el-icon>
           </div>
-          
-          <div class="function-card" @click="goToGaussianSplatting">
-            <div class="card-icon">
-              <el-icon size="40"><MagicStick /></el-icon>
-            </div>
-            <h3>高斯泼溅</h3>
-            <p>接收重建数据，进行高斯泼溅处理</p>
-          </div>
+          <h3>抽帧收集</h3>
+          <p>接收视频文件，进行抽帧处理</p>
         </div>
         
-        <div class="card-row">
-          <div class="function-card" @click="goToModelPolishing">
-            <div class="card-icon">
-              <el-icon size="40"><Tools /></el-icon>
-            </div>
-            <h3>模型打磨</h3>
-            <p>接收高斯泼溅结果，进行模型打磨</p>
+        <div class="function-card" @click="goToReconstruction">
+          <div class="card-icon">
+            <el-icon size="40"><Grid /></el-icon>
           </div>
-          
-          <div class="function-card" @click="goToProcessManagement">
-            <div class="card-icon">
-              <el-icon size="40"><Setting /></el-icon>
-            </div>
-            <h3>流程管理</h3>
-            <p>查看和管理所有流程状态</p>
+          <h3>模型重建</h3>
+          <p>接收抽帧图片，进行稀疏重建</p>
+        </div>
+        
+        <div class="function-card" @click="goToMyTasks">
+          <div class="card-icon">
+            <el-icon size="40"><List /></el-icon>
           </div>
+          <h3>我的任务</h3>
+          <p>查看和管理我的任务列表</p>
         </div>
       </div>
     </div>
@@ -86,33 +69,21 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   VideoCamera, 
   Picture, 
   Grid, 
-  MagicStick, 
-  Tools, 
-  Setting,
-  Sunny,
-  Moon
+  HomeFilled,
+  List
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { useTheme } from '@/composables/useTheme'
 
 const router = useRouter()
 const userStore = useUserStore()
-const { isDark, toggleTheme } = useTheme()
-
-onMounted(async () => {
-  await userStore.initUserName()
-})
-
-const testThemeToggle = () => {
-  toggleTheme()
-}
+const { toggleTheme } = useTheme()
 
 const handleLogout = async () => {
   try {
@@ -129,58 +100,185 @@ const handleLogout = async () => {
   }
 }
 
+const goToHome = () => {
+  router.push('/')
+}
+
 const goToDataCollection = () => {
   router.push('/video-upload')
 }
 
 const goToFrameExtraction = () => {
-  ElMessage.info('抽帧收集功能开发中...')
+  router.push('/video-list')
 }
 
 const goToReconstruction = () => {
-  ElMessage.info('重建收集功能开发中...')
+  router.push('/reconstruction-collection')
 }
 
-const goToGaussianSplatting = () => {
-  ElMessage.info('高斯泼溅功能开发中...')
-}
-
-const goToModelPolishing = () => {
-  ElMessage.info('模型打磨功能开发中...')
-}
-
-const goToProcessManagement = () => {
-  ElMessage.info('流程管理功能开发中...')
+const goToMyTasks = () => {
+  router.push('/my-tasks')
 }
 </script>
 
 <style scoped>
-.navigation-container {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-  transition: background 0.3s ease;
+:root {
+  --rc-bg-primary: #fdf6e3;
+  --rc-bg-secondary: #faf8f0;
+  --rc-bg-tertiary: #f5f5dc;
+  --rc-text-primary: #0d0d0d;
+  --rc-text-secondary: #e0e0e0;
+  --rc-theme-primary: #4a5fc7;
+  --rc-theme-secondary: #5d3d7a;
+  --rc-theme-hover: rgba(102, 126, 234, 0.1);
+  --rc-border-light: rgba(102, 126, 234, 0.2);
+  --rc-border-medium: rgba(102, 126, 234, 0.3);
+  --rc-shadow-light: rgba(0, 0, 0, 0.1);
+  --rc-shadow-medium: rgba(0, 0, 0, 0.3);
+  --rc-header-bg: rgba(255, 255, 255, 0.9);
+  --rc-header-border: rgba(0, 0, 0, 0.1);
+  --rc-card-border: rgba(255, 255, 255, 0.2);
+  --rc-table-bg: rgba(255, 255, 255, 0.95);
+  --rc-table-row-bg: rgba(255, 255, 255, 0.98);
+  --rc-table-text: #0d0d0d;
+  --rc-input-bg: rgba(255, 255, 255, 0.95);
+  --rc-search-bg: rgba(102, 126, 234, 0.05);
+  --rc-gradient-1: rgba(255, 240, 245, 0.4);
+  --rc-gradient-2: rgba(255, 250, 240, 0.3);
+  --rc-gradient-3: rgba(245, 255, 250, 0.25);
+  --rc-grid-1: rgba(102, 126, 234, 0.015);
+  --rc-grid-2: rgba(118, 75, 162, 0.015);
 }
 
+html.dark {
+  --rc-bg-primary: #050510;
+  --rc-bg-secondary: #0a0e27;
+  --rc-bg-tertiary: #1a1f3a;
+  --rc-text-primary: #e0e0e0;
+  --rc-text-secondary: #ffffff;
+  --rc-theme-primary: #81c784;
+  --rc-theme-secondary: #4caf50;
+  --rc-theme-hover: rgba(129, 199, 132, 0.15);
+  --rc-border-light: rgba(129, 199, 132, 0.2);
+  --rc-border-medium: rgba(129, 199, 132, 0.3);
+  --rc-shadow-light: rgba(0, 0, 0, 0.3);
+  --rc-shadow-medium: rgba(0, 0, 0, 0.4);
+  --rc-header-bg: rgba(26, 26, 46, 0.9);
+  --rc-header-border: rgba(255, 255, 255, 0.1);
+  --rc-card-border: rgba(255, 255, 255, 0.1);
+  --rc-table-bg: rgba(20, 26, 44, 0.92);
+  --rc-table-row-bg: rgba(28, 36, 58, 0.92);
+  --rc-table-text: #ffffff;
+  --rc-input-bg: rgba(30, 35, 48, 0.95);
+  --rc-search-bg: rgba(129, 199, 132, 0.05);
+  --rc-gradient-1: rgba(147, 255, 250, 0.4);
+  --rc-gradient-2: rgba(111, 82, 255, 0.4);
+  --rc-gradient-3: rgba(144, 238, 144, 0.3);
+  --rc-grid-1: rgba(147, 255, 250, 0.06);
+  --rc-grid-2: rgba(111, 82, 255, 0.06);
+}
+
+.navigation-container {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: #fdf6e3;
+}
+
+.navigation-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255, 240, 245, 0.4) 0%, transparent 60%),
+    radial-gradient(circle at 80% 70%, rgba(255, 250, 240, 0.3) 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(245, 255, 250, 0.25) 0%, transparent 70%),
+    linear-gradient(135deg, #fdf6e3 0%, #faf8f0 50%, #f5f5dc 100%);
+  background-size: 300% 300%;
+  animation: gradientShift 25s ease infinite;
+  z-index: 0;
+}
+
+.navigation-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 20px,
+      rgba(102, 126, 234, 0.015) 20px,
+      rgba(102, 126, 234, 0.015) 21px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 20px,
+      rgba(118, 75, 162, 0.015) 20px,
+      rgba(118, 75, 162, 0.015) 21px
+    );
+  background-size: 60px 60px, 60px 60px;
+  opacity: 0.6;
+  z-index: 0;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  33% { background-position: 100% 50%; }
+  66% { background-position: 100% 100%; }
+}
+
+
 html.dark .navigation-container {
-  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  background: #050510;
+}
+
+html.dark .navigation-container::before {
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(147, 255, 250, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(111, 82, 255, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 40% 50%, rgba(144, 238, 144, 0.3) 0%, transparent 50%),
+    linear-gradient(135deg, #050510 0%, #0a0e27 50%, #1a1f3a 100%);
+}
+
+html.dark .navigation-container::after {
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(147, 255, 250, 0.06) 2px,
+      rgba(147, 255, 250, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(111, 82, 255, 0.06) 2px,
+      rgba(111, 82, 255, 0.06) 4px
+    );
+  background-size: 40px 40px, 40px 40px;
 }
 
 .navigation-header {
-  background: rgba(255, 255, 255, 0.9);
+  position: relative;
+  z-index: 10;
+  background: var(--rc-header-bg);
   backdrop-filter: blur(20px);
   padding: 20px 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--rc-header-border);
+  box-shadow: 0 2px 20px var(--rc-shadow-light);
   transition: all 0.3s ease;
-}
-
-html.dark .navigation-header {
-  background: rgba(26, 26, 46, 0.9);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
 }
 
 .header-left {
@@ -189,28 +287,85 @@ html.dark .navigation-header {
   gap: 20px;
 }
 
-.header-logo {
-  width: 50px;
-  height: 50px;
+.home-button {
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: 16px !important;
+  padding: 14px 24px !important;
+  font-weight: 600 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 8px 25px rgba(74, 95, 199, 0.5),
+              0 0 15px rgba(74, 95, 199, 0.3) !important;
+}
+
+.home-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+html.dark .home-button {
+  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%) !important;
+  box-shadow: 0 8px 25px rgba(129, 199, 132, 0.4),
+              0 0 15px rgba(129, 199, 132, 0.2) !important;
+}
+
+.home-button:hover {
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 12px 35px rgba(74, 95, 199, 0.6),
+              0 0 25px rgba(74, 95, 199, 0.4),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+.home-button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+html.dark .home-button:hover {
+  box-shadow: 0 12px 35px rgba(129, 199, 132, 0.5),
+              0 0 25px rgba(129, 199, 132, 0.3),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
 .header-left h1 {
-  color: #2c3e50;
+  color: #0d0d0d;
   font-size: 24px;
   font-weight: 700;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .header-left h1 {
+    background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 html.dark .header-left h1 {
-  color: #e0e0e0;
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html.dark .header-left h1 {
+    background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .header-right {
@@ -219,32 +374,15 @@ html.dark .header-left h1 {
   align-items: center;
 }
 
-.theme-status {
-  color: #2c3e50;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 10px 16px;
-  background: rgba(102, 126, 234, 0.1);
-  border-radius: 12px;
-  border: 1px solid rgba(102, 126, 234, 0.2);
-  transition: all 0.3s ease;
-}
-
-html.dark .theme-status {
-  color: #e0e0e0;
-  background: rgba(129, 199, 132, 0.1);
-  border: 1px solid rgba(129, 199, 132, 0.2);
-}
-
 .user-name {
-  color: white;
+  color: white !important;
   font-size: 16px;
   font-weight: 600;
   padding: 10px 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(74, 95, 199, 0.4);
 }
 
 html.dark .user-name {
@@ -252,64 +390,63 @@ html.dark .user-name {
   box-shadow: 0 4px 15px rgba(129, 199, 132, 0.3);
 }
 
-.theme-toggle {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  border: none !important;
-  color: white !important;
-  width: 55px;
-  height: 55px;
-  font-size: 20px;
-  border-radius: 50% !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
-  transition: all 0.3s ease !important;
+.theme-toggle-icon {
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  background: transparent;
+  transition: all 0.3s ease;
 }
 
-html.dark .theme-toggle {
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%) !important;
-  box-shadow: 0 4px 15px rgba(129, 199, 132, 0.3) !important;
-}
-
-.theme-toggle:hover {
-  transform: translateY(-3px) scale(1.05) !important;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;
-}
-
-html.dark .theme-toggle:hover {
-  box-shadow: 0 8px 25px rgba(129, 199, 132, 0.4) !important;
+.theme-toggle-icon:hover {
+  transform: translateY(-3px) scale(1.05);
 }
 
 .navigation-content {
-  padding: 40px;
+  position: relative;
+  z-index: 10;
+  padding: 60px 40px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .welcome-section {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 50px;
 }
 
 .welcome-section h2 {
-  color: #2c3e50;
+  color: #0d0d0d;
   font-size: 32px;
   font-weight: 700;
   margin-bottom: 10px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .welcome-section h2 {
+    background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 html.dark .welcome-section h2 {
-  color: #e0e0e0;
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html.dark .welcome-section h2 {
+    background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .welcome-section p {
-  color: #7f8c8d;
+  color: #666666;
   font-size: 18px;
   font-weight: 500;
 }
@@ -319,71 +456,105 @@ html.dark .welcome-section p {
 }
 
 .function-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.card-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 30px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .function-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 30px;
+  position: relative;
+  background: transparent;
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 40px 30px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
-
-html.dark .function-card {
-  background: rgba(45, 55, 72, 0.95);
-  border: 1px solid rgba(45, 55, 72, 0.2);
+  border: 1px solid var(--rc-card-border);
+  box-shadow: 0 20px 40px var(--rc-shadow-light);
 }
 
 .function-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 30px 60px var(--rc-shadow-medium);
 }
 
-html.dark .function-card:hover {
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-}
 
 .card-icon {
-  color: #667eea;
-  margin-bottom: 20px;
+  color: #4a5fc7;
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
 }
 
 html.dark .card-icon {
   color: #81c784;
 }
 
+.function-card:hover .card-icon {
+  transform: scale(1.15) rotate(5deg);
+}
+
 .function-card h3 {
-  color: #333;
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 10px;
+  color: #0d0d0d;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
 }
 
 html.dark .function-card h3 {
-  color: #e0e0e0;
+  color: #ffffff;
 }
 
 .function-card p {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.5;
+  color: #666666;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
 }
 
 html.dark .function-card p {
-  color: #b0b0b0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.logout-button {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 12px 24px !important;
+  font-weight: 600 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4),
+              0 0 15px rgba(231, 76, 60, 0.2) !important;
+}
+
+.logout-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.logout-button:hover {
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 12px 35px rgba(231, 76, 60, 0.5),
+              0 0 25px rgba(231, 76, 60, 0.3),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+.logout-button:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 @media (max-width: 768px) {
@@ -398,18 +569,18 @@ html.dark .function-card p {
   }
   
   .header-left {
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .header-logo {
-    width: 40px;
-    height: 40px;
+    flex-direction: row;
+    gap: 10px;
   }
   
   .header-left h1 {
-    font-size: 16px;
+    font-size: 14px;
     text-align: center;
+  }
+  
+  .home-button {
+    padding: 8px 12px;
+    font-size: 12px;
   }
   
   .navigation-content {
@@ -428,27 +599,26 @@ html.dark .function-card p {
     font-size: 14px;
   }
   
-  .card-row {
+  .function-cards {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 20px;
+    max-width: 100%;
   }
   
   .function-card {
-    padding: 15px;
+    padding: 30px 20px;
   }
   
   .function-card h3 {
-    font-size: 16px;
+    font-size: 18px;
   }
   
   .function-card p {
-    font-size: 12px;
+    font-size: 14px;
   }
   
   .card-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
+    margin-bottom: 20px;
   }
   
   .header-right {
@@ -456,11 +626,6 @@ html.dark .function-card p {
     gap: 8px;
     align-items: center;
     justify-content: center;
-  }
-  
-  .theme-status {
-    font-size: 10px;
-    padding: 2px 6px;
   }
   
   .user-name {
@@ -475,3 +640,5 @@ html.dark .function-card p {
   }
 }
 </style>
+
+

@@ -10,19 +10,17 @@
         >
           返回导航页
         </el-button>
-        <img src="/src/assets/AiWorkShop_icon.png" alt="AI工坊" class="header-logo" />
         <h1>三维重建全流程文件智慧管理系统 - 数据采集</h1>
       </div>
       <div class="header-right">
         <span class="user-name">{{ userStore.userName || '用户' }}</span>
         <span class="theme-status">{{ isDark ? '黑夜模式' : '白天模式' }}</span>
-        <el-button 
-          :icon="isDark ? Sunny : Moon" 
-          circle 
+        <img 
+          src="/src/assets/AiWorkShop_icon.png" 
+          alt="AI工坊 主题切换" 
           @click="toggleTheme"
-          class="theme-toggle"
-          size="large"
-          type="primary"
+          class="theme-toggle-icon"
+          title="点击切换主题"
         />
       </div>
     </div>
@@ -122,13 +120,11 @@ import { ElMessage, type FormInstance, type UploadInstance } from 'element-plus'
 import { 
   VideoCamera, 
   UploadFilled, 
-  ArrowLeft,
-  Sunny,
-  Moon
+  ArrowLeft
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { useTheme } from '@/composables/useTheme'
-import { uploadVideoZipFile } from '@/api/auth'
+import { uploadVideoZipFile } from '@/api'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -166,23 +162,12 @@ const goBack = () => {
   router.push('/navigation')
 }
 
-const generateFileName = (originalName: string): string => {
-  const now = new Date()
-  const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '')
-  const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '')
-  
-  const baseName = originalName.replace(/\.[^/.]+$/, '')
-  const cleanName = baseName.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '')
-  
-  return `${dateStr}-${cleanName || 'VideoFile'}-${timeStr}`
-}
-
 const handleFileChange = (file: any) => {
   selectedFile.value = file.raw
   uploadForm.file = file.raw
   
   if (!uploadForm.fileName) {
-    uploadForm.fileName = generateFileName(file.name)
+    uploadForm.fileName = file.name
   }
   
   uploadResult.value = null
@@ -280,32 +265,162 @@ const handleUpload = async () => {
 </script>
 
 <style scoped>
+:root {
+  --rc-bg-primary: #fdf6e3;
+  --rc-bg-secondary: #faf8f0;
+  --rc-bg-tertiary: #f5f5dc;
+  --rc-text-primary: #0d0d0d;
+  --rc-text-secondary: #e0e0e0;
+  --rc-theme-primary: #4a5fc7;
+  --rc-theme-secondary: #5d3d7a;
+  --rc-theme-hover: rgba(102, 126, 234, 0.1);
+  --rc-border-light: rgba(102, 126, 234, 0.2);
+  --rc-border-medium: rgba(102, 126, 234, 0.3);
+  --rc-shadow-light: rgba(0, 0, 0, 0.1);
+  --rc-shadow-medium: rgba(0, 0, 0, 0.3);
+  --rc-header-bg: rgba(255, 255, 255, 0.9);
+  --rc-header-border: rgba(0, 0, 0, 0.1);
+  --rc-card-border: rgba(255, 255, 255, 0.2);
+  --rc-table-bg: rgba(255, 255, 255, 0.95);
+  --rc-table-row-bg: rgba(255, 255, 255, 0.98);
+  --rc-table-text: #0d0d0d;
+  --rc-input-bg: rgba(255, 255, 255, 0.95);
+  --rc-search-bg: rgba(102, 126, 234, 0.05);
+  --rc-gradient-1: rgba(255, 240, 245, 0.4);
+  --rc-gradient-2: rgba(255, 250, 240, 0.3);
+  --rc-gradient-3: rgba(245, 255, 250, 0.25);
+  --rc-grid-1: rgba(102, 126, 234, 0.015);
+  --rc-grid-2: rgba(118, 75, 162, 0.015);
+}
+
+html.dark {
+  --rc-bg-primary: #050510;
+  --rc-bg-secondary: #0a0e27;
+  --rc-bg-tertiary: #1a1f3a;
+  --rc-text-primary: #e0e0e0;
+  --rc-text-secondary: #ffffff;
+  --rc-theme-primary: #81c784;
+  --rc-theme-secondary: #4caf50;
+  --rc-theme-hover: rgba(129, 199, 132, 0.15);
+  --rc-border-light: rgba(129, 199, 132, 0.2);
+  --rc-border-medium: rgba(129, 199, 132, 0.3);
+  --rc-shadow-light: rgba(0, 0, 0, 0.3);
+  --rc-shadow-medium: rgba(0, 0, 0, 0.4);
+  --rc-header-bg: rgba(26, 26, 46, 0.9);
+  --rc-header-border: rgba(255, 255, 255, 0.1);
+  --rc-card-border: rgba(255, 255, 255, 0.1);
+  --rc-table-bg: rgba(20, 26, 44, 0.92);
+  --rc-table-row-bg: rgba(28, 36, 58, 0.92);
+  --rc-table-text: #ffffff;
+  --rc-input-bg: rgba(30, 35, 48, 0.95);
+  --rc-search-bg: rgba(129, 199, 132, 0.05);
+  --rc-gradient-1: rgba(147, 255, 250, 0.4);
+  --rc-gradient-2: rgba(111, 82, 255, 0.4);
+  --rc-gradient-3: rgba(144, 238, 144, 0.3);
+  --rc-grid-1: rgba(147, 255, 250, 0.06);
+  --rc-grid-2: rgba(111, 82, 255, 0.06);
+}
+
 .upload-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  background: #fdf6e3;
+}
+
+.upload-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255, 240, 245, 0.4) 0%, transparent 60%),
+    radial-gradient(circle at 80% 70%, rgba(255, 250, 240, 0.3) 0%, transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(245, 255, 250, 0.25) 0%, transparent 70%),
+    linear-gradient(135deg, #fdf6e3 0%, #faf8f0 50%, #f5f5dc 100%);
+  background-size: 300% 300%;
+  animation: gradientShift 25s ease infinite;
+  z-index: 0;
 }
 
 html.dark .upload-container {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: #050510;
+}
+
+html.dark .upload-container::before {
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(147, 255, 250, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(111, 82, 255, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 40% 50%, rgba(144, 238, 144, 0.3) 0%, transparent 50%),
+    linear-gradient(135deg, #050510 0%, #0a0e27 50%, #1a1f3a 100%);
+}
+
+.upload-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 20px,
+      rgba(102, 126, 234, 0.015) 20px,
+      rgba(102, 126, 234, 0.015) 21px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 20px,
+      rgba(118, 75, 162, 0.015) 20px,
+      rgba(118, 75, 162, 0.015) 21px
+    );
+  background-size: 60px 60px, 60px 60px;
+  opacity: 0.6;
+  z-index: 0;
+}
+
+html.dark .upload-container::after {
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(147, 255, 250, 0.06) 2px,
+      rgba(147, 255, 250, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(111, 82, 255, 0.06) 2px,
+      rgba(111, 82, 255, 0.06) 4px
+    );
+  background-size: 40px 40px, 40px 40px;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  33% { background-position: 100% 50%; }
+  66% { background-position: 100% 100%; }
 }
 
 .upload-header {
-  background: rgba(255, 255, 255, 0.9);
+  position: relative;
+  z-index: 10;
+  background: var(--rc-header-bg);
   backdrop-filter: blur(20px);
   padding: 20px 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--rc-header-border);
+  box-shadow: 0 2px 20px var(--rc-shadow-light);
   transition: all 0.3s ease;
-}
-
-html.dark .upload-header {
-  background: rgba(26, 26, 46, 0.9);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
 }
 
 .header-left {
@@ -315,44 +430,71 @@ html.dark .upload-header {
 }
 
 .back-button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%) !important;
   border: none !important;
   color: white !important;
-  border-radius: 12px !important;
-  padding: 12px 20px !important;
+  border-radius: 16px !important;
+  padding: 14px 24px !important;
   font-weight: 600 !important;
-  transition: all 0.3s ease !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 8px 25px rgba(74, 95, 199, 0.5),
+              0 0 15px rgba(74, 95, 199, 0.3) !important;
+}
+
+.back-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
 }
 
 .back-button:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 12px 35px rgba(74, 95, 199, 0.6),
+              0 0 25px rgba(74, 95, 199, 0.4),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
-.header-logo {
-  width: 45px;
-  height: 45px;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+.back-button:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 .header-left h1 {
-  color: #2c3e50;
+  color: #0d0d0d;
   font-size: 24px;
   font-weight: 700;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .header-left h1 {
+    background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 html.dark .header-left h1 {
-  color: #e0e0e0;
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html.dark .header-left h1 {
+    background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 .header-right {
@@ -362,31 +504,30 @@ html.dark .header-left h1 {
 }
 
 .theme-status {
-  color: #2c3e50;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 10px 16px;
-  background: rgba(102, 126, 234, 0.1);
-  border-radius: 12px;
-  border: 1px solid rgba(102, 126, 234, 0.2);
-  transition: all 0.3s ease;
-}
-
-html.dark .theme-status {
-  color: #e0e0e0;
-  background: rgba(129, 199, 132, 0.1);
-  border: 1px solid rgba(129, 199, 132, 0.2);
-}
-
-.user-name {
-  color: white;
+  color: white !important;
   font-size: 16px;
   font-weight: 600;
   padding: 10px 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
   border-radius: 12px;
   border: none;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(74, 95, 199, 0.4);
+}
+
+html.dark .theme-status {
+  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+  box-shadow: 0 4px 15px rgba(129, 199, 132, 0.3);
+}
+
+.user-name {
+  color: white !important;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 15px rgba(74, 95, 199, 0.4);
 }
 
 html.dark .user-name {
@@ -394,61 +535,39 @@ html.dark .user-name {
   box-shadow: 0 4px 15px rgba(129, 199, 132, 0.3);
 }
 
-.theme-toggle {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  border: none !important;
-  color: white !important;
-  width: 55px;
-  height: 55px;
-  font-size: 20px;
-  border-radius: 50% !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
-  transition: all 0.3s ease !important;
+.theme-toggle-icon {
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  background: transparent;
+  transition: all 0.3s ease;
 }
 
-html.dark .theme-toggle {
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%) !important;
-  box-shadow: 0 4px 15px rgba(129, 199, 132, 0.3) !important;
-}
-
-.theme-toggle:hover {
-  transform: translateY(-3px) scale(1.05) !important;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;
-}
-
-html.dark .theme-toggle:hover {
-  box-shadow: 0 8px 25px rgba(129, 199, 132, 0.4) !important;
+.theme-toggle-icon:hover {
+  transform: translateY(-3px) scale(1.05);
 }
 
 .upload-content {
+  position: relative;
+  z-index: 10;
   padding: 40px;
   max-width: 900px;
   margin: 0 auto;
 }
 
 .upload-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: transparent;
   backdrop-filter: blur(20px);
   border-radius: 24px;
   padding: 50px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 40px var(--rc-shadow-light);
+  border: 1px solid var(--rc-card-border);
   transition: all 0.3s ease;
-}
-
-html.dark .upload-card {
-  background: rgba(26, 26, 46, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
 .upload-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
-}
-
-html.dark .upload-card:hover {
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 30px 60px var(--rc-shadow-medium);
 }
 
 .upload-title {
@@ -457,9 +576,8 @@ html.dark .upload-card:hover {
 }
 
 .upload-icon {
-  color: #667eea;
+  color: #4a5fc7;
   margin-bottom: 25px;
-  filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.3));
 }
 
 html.dark .upload-icon {
@@ -468,22 +586,32 @@ html.dark .upload-icon {
 }
 
 .upload-title h2 {
-  color: #2c3e50;
+  color: #0d0d0d;
   font-size: 32px;
   font-weight: 700;
   margin-bottom: 15px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .upload-title h2 {
+    background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 html.dark .upload-title h2 {
-  color: #e0e0e0;
-  background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  html.dark .upload-title h2 {
+    background: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 .upload-title p {
@@ -600,52 +728,104 @@ html.dark :deep(.el-icon-document) {
 .upload-button {
   width: 220px;
   margin-right: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: linear-gradient(135deg, #4a5fc7 0%, #5d3d7a 100%) !important;
   border: none !important;
-  border-radius: 12px !important;
+  border-radius: 16px !important;
   font-weight: 600 !important;
   font-size: 16px !important;
-  padding: 15px 30px !important;
-  transition: all 0.3s ease !important;
+  padding: 16px 32px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 8px 25px rgba(74, 95, 199, 0.5),
+              0 0 15px rgba(74, 95, 199, 0.3) !important;
+}
+
+.upload-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
 }
 
 html.dark .upload-button {
   background: linear-gradient(135deg, #81c784 0%, #4caf50 100%) !important;
+  box-shadow: 0 8px 25px rgba(129, 199, 132, 0.4),
+              0 0 15px rgba(129, 199, 132, 0.2) !important;
 }
 
 .upload-button:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4) !important;
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 12px 35px rgba(74, 95, 199, 0.6),
+              0 0 25px rgba(74, 95, 199, 0.4),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+.upload-button:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 html.dark .upload-button:hover {
-  box-shadow: 0 8px 25px rgba(129, 199, 132, 0.4) !important;
+  box-shadow: 0 12px 35px rgba(129, 199, 132, 0.5),
+              0 0 25px rgba(129, 199, 132, 0.3),
+              0 5px 10px rgba(0, 0, 0, 0.2) !important;
 }
 
 .reset-button {
   background: rgba(108, 117, 125, 0.1) !important;
   border: 1px solid rgba(108, 117, 125, 0.3) !important;
   color: #6c757d !important;
-  border-radius: 12px !important;
+  border-radius: 16px !important;
   font-weight: 600 !important;
   font-size: 16px !important;
-  padding: 15px 30px !important;
-  transition: all 0.3s ease !important;
+  padding: 16px 32px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+.reset-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(108, 117, 125, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
 }
 
 html.dark .reset-button {
   background: rgba(255, 255, 255, 0.1) !important;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
   color: #e0e0e0 !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
 }
 
 .reset-button:hover {
   background: rgba(108, 117, 125, 0.2) !important;
-  transform: translateY(-2px) !important;
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.reset-button:hover::before {
+  width: 300px;
+  height: 300px;
 }
 
 html.dark .reset-button:hover {
   background: rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
 }
 
 .progress-section {
@@ -691,11 +871,6 @@ html.dark .progress-text {
   .header-left {
     flex-direction: column;
     gap: 10px;
-  }
-  
-  .header-logo {
-    width: 35px;
-    height: 35px;
   }
   
   .header-left h1 {
@@ -750,3 +925,5 @@ html.dark .progress-text {
   }
 }
 </style>
+
+

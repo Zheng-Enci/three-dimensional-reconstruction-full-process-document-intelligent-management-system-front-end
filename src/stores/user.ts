@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { login, register, getUserName, verifyToken } from '@/api/auth'
+import { login, register, verifyToken } from '@/api'
 
 export const useUserStore = defineStore('user', () => {
   const token = ref<string | null>(localStorage.getItem('token'))
@@ -26,33 +26,11 @@ export const useUserStore = defineStore('user', () => {
 
   const initUserName = async () => {
     if (token.value) {
-      try {
-        const nameResponse = await getUserName(token.value) as any
-        if (nameResponse.success && nameResponse.data) {
-          setUserName(nameResponse.data)
-        } else {
-          try {
-            const payload = JSON.parse(atob(token.value.split('.')[1]))
-            if (payload.name) {
-              setUserName(payload.name)
-            } else {
-              setUserName('用户')
-            }
-          } catch {
-            setUserName('用户')
-          }
-        }
-      } catch (error) {
-        try {
-          const payload = JSON.parse(atob(token.value.split('.')[1]))
-          if (payload.name) {
-            setUserName(payload.name)
-          } else {
-            setUserName('用户')
-          }
-        } catch {
-          setUserName('用户')
-        }
+      const savedName = localStorage.getItem('userName')
+      if (savedName) {
+        setUserName(savedName)
+      } else {
+        setUserName('用户')
       }
     }
   }
@@ -63,51 +41,19 @@ export const useUserStore = defineStore('user', () => {
     
     try {
       const verifyResponse = await verifyToken(tokenToCheck) as any
-      return verifyResponse.success
+      return verifyResponse.success && verifyResponse.data === true
     } catch {
-      try {
-        const payload = JSON.parse(atob(tokenToCheck.split('.')[1]))
-        const currentTime = Math.floor(Date.now() / 1000)
-        return payload.exp > currentTime
-      } catch {
-        return false
-      }
+      return false
     }
   }
 
   const loginUser = async (studentId: string, password: string) => {
     try {
       const response = await login(studentId, password) as any
-      if (response.success) {
-        setToken(response.data)
-        try {
-          const nameResponse = await getUserName(response.data) as any
-          if (nameResponse.success && nameResponse.data) {
-            setUserName(nameResponse.data)
-          } else {
-            try {
-              const payload = JSON.parse(atob(response.data.split('.')[1]))
-              if (payload.name) {
-                setUserName(payload.name)
-              } else {
-                setUserName('用户')
-              }
-            } catch {
-              setUserName('用户')
-            }
-          }
-        } catch (error) {
-          try {
-            const payload = JSON.parse(atob(response.data.split('.')[1]))
-            if (payload.name) {
-              setUserName(payload.name)
-            } else {
-              setUserName('用户')
-            }
-          } catch {
-            setUserName('用户')
-          }
-        }
+      if (response.success && response.data) {
+        const { token, name } = response.data
+        setToken(token)
+        setUserName(name || '用户')
         return { success: true }
       } else {
         return { success: false, message: response.message }

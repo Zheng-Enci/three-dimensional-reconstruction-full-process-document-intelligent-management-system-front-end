@@ -17,12 +17,6 @@ const router = createRouter({
       meta: { requiresAuth: false }
     },
     {
-      path: '/register',
-      name: 'Register',
-      component: () => import('@/views/RegisterPage.vue'),
-      meta: { requiresAuth: false }
-    },
-    {
       path: '/navigation',
       name: 'Navigation',
       component: () => import('@/views/NavigationPage.vue'),
@@ -33,6 +27,24 @@ const router = createRouter({
       name: 'VideoUpload',
       component: () => import('@/views/VideoUploadPage.vue'),
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/video-list',
+      name: 'VideoList',
+      component: () => import('@/views/VideoListPage.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/my-tasks',
+      name: 'MyTasks',
+      component: () => import('@/views/MyTasksPage.vue'),
+      meta: { requiresAuth: true }
+    },
+    {
+      path: '/reconstruction-collection',
+      name: 'ReconstructionCollection',
+      component: () => import('@/views/ReconstructionCollectionPage.vue'),
+      meta: { requiresAuth: true }
     }
   ]
 })
@@ -41,9 +53,18 @@ router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
   const token = localStorage.getItem('token')
   
+  if (to.path === '/' && from.path === '/navigation') {
+    next()
+    return
+  }
+  
   if (to.meta.requiresAuth === false) {
     if (token && await userStore.isTokenValid(token)) {
-      next('/navigation')
+      if (to.path === '/' && from.path !== '/navigation') {
+        next('/navigation')
+      } else {
+        next()
+      }
     } else {
       next()
     }
