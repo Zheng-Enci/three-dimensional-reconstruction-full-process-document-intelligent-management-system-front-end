@@ -256,7 +256,6 @@ npm run build
 ## 联系方式
 
 - 项目维护者: ZhengEnCi
-- 邮箱: zheng_enci@qq.com
 
 ---
 
